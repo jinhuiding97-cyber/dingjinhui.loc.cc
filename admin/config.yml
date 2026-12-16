@@ -1,0 +1,20 @@
+backend:
+  name: turbo-github
+  turbo_site_id: 162b518b-81d4-42c7-96c0-e0fd41f93be0
+  branch: main
+locale: zh_Hans
+media_folder: "images"
+public_folder: "/images"
+collections:
+  - name: "home"
+    label: "主页内容"
+    files:
+      - name: "home"
+        label: "主页"
+        file: "content.json"
+        format: json
+        fields:
+          - {label: "标题", name: "title", widget: "string"}
+          - {label: "介绍", name: "tagline", widget: "text"}
+          - {label: "小字", name: "note", widget: "string"}
+          - {label: "GitHub 链接", name: "github", widget: "string"}
