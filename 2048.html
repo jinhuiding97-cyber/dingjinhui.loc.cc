@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2048 · 辉锦的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #fafafa; color: #222; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; }
+  .wrap { max-width: 420px; width: 100%; }
+  h1 { font-size: 40px; letter-spacing: 2px; }
+  h1 .dot { color: #0f766e; }
+  p.sub { color: #666; margin: 8px 0 20px; line-height: 1.7; font-size: 15px; }
+  .scores { display: flex; gap: 10px; margin-bottom: 16px; }
+  .score { flex: 1; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 10px; text-align: center; }
+  .score b { display: block; font-size: 22px; color: #0f766e; }
+  .score span { font-size: 12px; color: #999; }
+  .board { background: #bbada0; border-radius: 12px; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .cell { aspect-ratio: 1; background: rgba(238,228,218,.35); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; color: #776e65; }
+  .cell[data-v="2"] { background: #eee4da; }
+  .cell[data-v="4"] { background: #ede0c8; }
+  .cell[data-v="8"] { background: #f2b179; color: #fff; }
+  .cell[data-v="16"] { background: #f59563; color: #fff; }
+  .cell[data-v="32"] { background: #f67c5f; color: #fff; }
+  .cell[data-v="64"] { background: #f65e3b; color: #fff; }
+  .cell[data-v="128"] { background: #edcf72; color: #fff; font-size: 22px; }
+  .cell[data-v="256"] { background: #edcc61; color: #fff; font-size: 22px; }
+  .cell[data-v="512"] { background: #edc850; color: #fff; font-size: 22px; }
+  .cell[data-v="1024"] { background: #edc53f; color: #fff; font-size: 18px; }
+  .cell[data-v="2048"] { background: #edc22e; color: #fff; font-size: 18px; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; }
+  button { flex: 1; padding: 12px; border: none; border-radius: 999px; background: #0f766e; color: #fff; font-size: 15px; cursor: pointer; }
+  button.ghost { background: #fff; color: #0f766e; border: 1px solid #0f766e; }
+  .msg { margin-top: 14px; text-align: center; color: #0f766e; font-size: 15px; min-height: 22px; }
+  .back { margin-top: 24px; text-align: center; font-size: 14px; color: #999; }
+  .back a { color: #0f766e; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2048<span class="dot">.</span></h1>
+  <p class="sub">方向键或手指滑动，相同数字碰到一起就翻倍，拼出 2048 就赢了。</p>
+  <div class="scores">
+    <div class="score"><b id="score">0</b><span>分数</span></div>
+    <div class="score"><b id="best">0</b><span>最高分</span></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="btns">
+    <button id="restart">重新开始</button>
+    <button class="ghost" id="undo">悔一步</button>
+  </div>
+  <p class="msg" id="msg"></p>
+  <p class="back"><a href="/">← 回主页</a> · dingjinhui.loc.cc</p>
+</div>
+<script>
+var board = document.getElementById('board');
+var scoreEl = document.getElementById('score');
+var bestEl = document.getElementById('best');
+var msgEl = document.getElementById('msg');
+var grid, score, best, prev, won;
+try { best = parseInt(localStorage.getItem('g2048-best') || '0', 10) || 0; } catch (e) { best = 0; }
+bestEl.textContent = best;
+
+function newGame() {
+  grid = []; for (var i = 0; i < 16; i++) grid.push(0);
+  score = 0; won = false; prev = null; msgEl.textContent = '';
+  addTile(); addTile(); render();
+}
+function addTile() {
+  var empty = [];
+  for (var i = 0; i < 16; i++) if (!grid[i]) empty.push(i);
+  if (!empty.length) return;
+  grid[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+}
+function render() {
+  board.innerHTML = '';
+  for (var i = 0; i < 16; i++) {
+    var c = document.createElement('div');
+    c.className = 'cell';
+    if (grid[i]) { c.textContent = grid[i]; c.setAttribute('data-v', grid[i]); }
+    board.appendChild(c);
+  }
+  scoreEl.textContent = score;
+  bestEl.textContent = best;
+}
+function slide(line) {
+  var arr = line.filter(function (v) { return v; });
+  var out = [], gained = 0;
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i + 1] === arr[i]) { out.push(arr[i] * 2); gained += arr[i] * 2; i++; }
+    else out.push(arr[i]);
+  }
+  while (out.length < 4) out.push(0);
+  return { line: out, gained: gained };
+}
+function move(dir) {
+  var before = grid.slice();
+  var gained = 0;
+  for (var r = 0; r < 4; r++) {
+    var idx = [], line = [];
+    for (var c = 0; c < 4; c++) {
+      var i = dir === 'left' ? r * 4 + c : dir === 'right' ? r * 4 + (3 - c)
+            : dir === 'up' ? c * 4 + r : (3 - c) * 4 + r;
+      idx.push(i); line.push(grid[i]);
+    }
+    var res = slide(line); gained += res.gained;
+    for (var k = 0; k < 4; k++) grid[idx[k]] = res.line[k];
+  }
+  var moved = before.some(function (v, i) { return v !== grid[i]; });
+  if (!moved) return;
+  prev = { grid: before, score: score };
+  score += gained;
+  if (score > best) { best = score; try { localStorage.setItem('g2048-best', String(best)); } catch (e) {} }
+  addTile(); render();
+  if (!won && grid.indexOf(2048) >= 0) { won = true; msgEl.textContent = '赢了！拼出 2048 了 🎉'; }
+  else if (!canMove()) msgEl.textContent = '没路了，点重新开始再来一局。';
+}
+function canMove() {
+  if (grid.indexOf(0) >= 0) return true;
+  for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+    var v = grid[r * 4 + c];
+    if (c < 3 && grid[r * 4 + c + 1] === v) return true;
+    if (r < 3 && grid[(r + 1) * 4 + c] === v) return true;
+  }
+  return false;
+}
+document.addEventListener('keydown', function (e) {
+  var m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+  if (m) { e.preventDefault(); move(m); }
+});
+var sx, sy;
+board.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+board.addEventListener('touchend', function (e) {
+  var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+}, { passive: true });
+document.getElementById('restart').addEventListener('click', newGame);
+document.getElementById('undo').addEventListener('click', function () {
+  if (!prev) return;
+  grid = prev.grid; score = prev.score; prev = null; msgEl.textContent = ''; render();
+});
+newGame();
+</script>
+</body>
+</html>
