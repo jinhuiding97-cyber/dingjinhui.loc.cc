@@ -18,7 +18,7 @@
   }
   .card { max-width: 560px; width: 100%; }
   h1 { font-size: 44px; letter-spacing: 4px; margin-bottom: 12px; }
-  h1 span { color: #0f766e; }
+  h1 .dot { color: #0f766e; }
   .tag { font-size: 17px; color: #555; line-height: 1.9; margin-bottom: 28px; }
   .links a {
     display: inline-block;
@@ -37,12 +37,23 @@
 </head>
 <body>
   <div class="card">
-    <h1>辉锦<span>.</span></h1>
-    <p class="tag">在读大学生，写小说，捣鼓免费 AI 工具。<br>这个站刚搭起来，还在完善。</p>
+    <h1><span id="site-title">辉锦</span><span class="dot">.</span></h1>
+    <p class="tag"><span id="site-tagline">在读大学生，写小说，捣鼓免费 AI 工具。</span><br><span id="site-note">这个站刚搭起来，还在完善。</span></p>
     <div class="links">
-      <a href="https://github.com/jinhuiding97-cyber" target="_blank" rel="noopener">GitHub</a>
+      <a id="site-github" href="https://github.com/jinhuiding97-cyber" target="_blank" rel="noopener">GitHub</a>
     </div>
     <p class="foot">dingjinhui.loc.cc</p>
   </div>
+  <script>
+    fetch('content.json')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.title) document.getElementById('site-title').textContent = d.title;
+        if (d.tagline) document.getElementById('site-tagline').textContent = d.tagline;
+        if (d.note) document.getElementById('site-note').textContent = d.note;
+        if (d.github) document.getElementById('site-github').href = d.github;
+      })
+      .catch(function () {});
+  </script>
 </body>
 </html>
