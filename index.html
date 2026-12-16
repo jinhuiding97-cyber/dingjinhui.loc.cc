@@ -8,48 +8,78 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #fafafa;
-    color: #222;
+    background: #faf9f6;
+    color: #1a1a1a;
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 24px;
+    padding: 0 24px;
   }
-  .card { max-width: 560px; width: 100%; }
-  h1 { font-size: 44px; letter-spacing: 4px; margin-bottom: 12px; }
+  .glow {
+    position: fixed;
+    top: -180px;
+    right: -120px;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(15, 118, 110, 0.10) 0%, rgba(15, 118, 110, 0) 70%);
+    pointer-events: none;
+  }
+  .wrap { max-width: 640px; width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 80px 0 40px; }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #0f766e;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 60px; line-height: 1.1; letter-spacing: 2px; margin-bottom: 20px; }
   h1 .dot { color: #0f766e; }
-  .tag { font-size: 17px; color: #555; line-height: 1.9; margin-bottom: 28px; }
+  .tag { font-size: 18px; color: #555; line-height: 1.9; margin-bottom: 36px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; }
   .links a {
     display: inline-block;
-    margin-right: 12px;
-    margin-bottom: 12px;
-    padding: 10px 20px;
-    border: 1px solid #0f766e;
+    padding: 12px 24px;
     border-radius: 999px;
-    color: #0f766e;
-    text-decoration: none;
     font-size: 15px;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
   }
-  .links a:hover { background: #0f766e; color: #fff; }
-  .foot { margin-top: 40px; font-size: 13px; color: #999; }
+  .links a.primary { background: #0f766e; color: #fff; }
+  .links a.primary:hover { background: #0b5e56; }
+  .links a.ghost { border: 1px solid #d8d5d0; color: #333; background: #fff; }
+  .links a.ghost:hover { border-color: #0f766e; color: #0f766e; }
+  .rule { height: 1px; background: #e5e2de; margin: 56px 0 20px; }
+  footer { font-size: 13px; color: #999; line-height: 1.8; padding-bottom: 32px; }
+  footer a { color: #999; text-decoration: none; }
+  footer a:hover { color: #0f766e; }
+  @media (max-width: 520px) {
+    h1 { font-size: 44px; }
+    .tag { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
-  <div class="card">
+  <div class="glow"></div>
+  <main class="wrap">
+    <p class="eyebrow">PERSONAL SITE</p>
     <h1><span id="site-title">辉锦</span><span class="dot">.</span></h1>
     <p class="tag"><span id="site-tagline">在读大学生，写小说，捣鼓免费 AI 工具。</span><br><span id="site-note">这个站刚搭起来，还在完善。</span></p>
     <div class="links">
-      <a id="site-github" href="https://github.com/jinhuiding97-cyber" target="_blank" rel="noopener">GitHub</a>
-      <a href="2048.html">2048 小游戏</a>
+      <a class="primary" href="2048.html">玩 2048 &rarr;</a>
+      <a class="ghost" id="site-github" href="https://github.com/jinhuiding97-cyber" target="_blank" rel="noopener">GitHub</a>
     </div>
-    <p class="foot">dingjinhui.loc.cc</p>
-  </div>
+    <div class="rule"></div>
+    <footer>
+      dingjinhui.loc.cc &middot; 2026<br>
+      免费托管在 GitHub Pages 上
+    </footer>
+  </main>
   <script>
     fetch('content.json')
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d.title) document.getElementById('site-title').textContent = d.title;
+        if (d.title) { document.getElementById('site-title').textContent = d.title; document.title = d.title; }
         if (d.tagline) document.getElementById('site-tagline').textContent = d.tagline;
         if (d.note) document.getElementById('site-note').textContent = d.note;
         if (d.github) document.getElementById('site-github').href = d.github;
